@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GogoNET</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/3.2.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Form -->
+    <div id="login-section" class="auth-container">
+        <h2>Login to GogoNET</h2>
+        <form class="auth-form" id="login-form">
+            <input type="text" id="login-username" placeholder="Username" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <!-- Main Dashboard (hidden by default) -->
+    <div id="dashboard-section" class="container hidden">
+        <div class="sidebar">
+            <a href="#dashboard"><i class="fa fa-dashboard"></i> Dashboard</a>
+            <a href="#link-generator"><i class="fa fa-link"></i> Link Generator</a>
+            <a href="#images"><i class="fa fa-upload"></i> Images</a>
+            <a href="#landing"><i class="fa fa-file-text"></i> Landing Page</a>
+            <a href="#domains"><i class="fa fa-list"></i> Domains</a>
+            <a href="#canonicals" class="admin-only"><i class="fa fa-link"></i> Canonical URLs</a>
+            <a href="#user-registration" class="admin-only"><i class="fa fa-user-plus"></i> Register User</a>
+            <a href="#user-approval" class="admin-only"><i class="fa fa-user"></i> User Approval</a>
+            <a href="#traffic" class="admin-only"><i class="fa fa-globe"></i> Traffic by Country</a>
+            <a href="#active-users" class="admin-only"><i class="fa fa-user"></i> Active Users & Revenue</a>
+            <a href="#analytics-settings" class="admin-only"><i class="fa fa-cog"></i> Analytics Settings</a>
+            <a href="#tools"><i class="fa fa-question-circle"></i> Tools</a>
+            <a href="#" id="logout-btn"><i class="fa fa-power-off"></i> Logout</a>
+        </div>
+        
+        <div class="main-content">
+            <!-- Dashboard Content -->
+            <div id="dashboard-content">
+                <h2>Dashboard Overview</h2>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3>Total Visitors</h3>
+                        <div class="value" id="total-visitors">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Today's Visitors</h3>
+                        <div class="value" id="today-visitors">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Now</h3>
+                        <div class="value" id="active-now">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Links Generated</h3>
+                        <div class="value" id="links-generated">0</div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-bar-chart"></i> Traffic Analytics (Last 7 Days)
+                    </div>
+                    <div class="panel-body">
+                        <canvas id="traffic-chart" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-globe"></i> Visitor Locations
+                    </div>
+                    <div class="panel-body">
+                        <div id="visitor-map" style="height: 300px; background: #f9f9f9; display: flex; align-items: center; justify-content: center;">
+                            <p>Map visualization would appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Settings Content (hidden by default) -->
+            <div id="analytics-settings-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-cog"></i> Analytics API Key Settings
+                    </div>
+                    <div class="panel-body">
+                        <div id="api-key-status" class="api-key-status hidden">
+                            <!-- Status message will be inserted here -->
+                        </div>
+                        
+                        <h3>Configure Analytics API Key</h3>
+                        <form id="api-key-form">
+                            <div class="api-key-field">
+                                <input type="password" id="analytics-api-key" placeholder="Enter your analytics API key" required>
+                                <button type="button" id="toggle-api-key-visibility" class="btn-primary">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="api-key-field">
+                                <input type="text" id="analytics-service" placeholder="Analytics service (e.g., Google Analytics, Matomo)" required>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary">Save API Key</button>
+                            <button type="button" id="test-api-key" class="btn-success api-key-test-btn">Test API Key</button>
+                        </form>
+                        
+                        <div class="panel">
+                            <div class="panel-header">
+                                <i class="fa fa-list"></i> Current API Keys
+                            </div>
+                            <div class="panel-body">
+                                <table id="api-keys-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>API Key (masked)</th>
+                                            <th>Last Updated</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="api-keys-list">
+                                        <!-- API Keys will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Canonical URLs Management Content (hidden by default) -->
+            <div id="canonicals-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-link"></i> Canonical URLs Management
+                    </div>
+                    <div class="panel-body">
+                        <h3>Add New Canonical URL</h3>
+                        <form id="add-canonical-form">
+                            <label>Canonical URL</label>
+                            <input type="text" id="canonical-url" placeholder="https://example.com/path?key=value" required>
+                            
+                            <label>Description</label>
+                            <input type="text" id="canonical-description" placeholder="Optional description">
+                            
+                            <button type="submit" class="btn-primary">Add Canonical URL</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-list"></i> Current Canonical URLs
+                    </div>
+                    <div class="panel-body">
+                        <table id="canonicals-table">
+                            <thead>
+                                <tr>
+                                    <th>URL</th>
+                                    <th>Description</th>
+                                    <th>Added Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="canonicals-list">
+                                <!-- Canonicals will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Registration Content (hidden by default) -->
+            <div id="user-registration-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-user-plus"></i> Register New User
+                    </div>
+                    <div class="panel-body">
+                        <form class="auth-form" id="register-form">
+                            <input type="text" id="register-username" placeholder="Username" required>
+                            <input type="email" id="register-email" placeholder="Email" required>
+                            <input type="password" id="register-password" placeholder="Password" required>
+                            <input type="password" id="register-confirm" placeholder="Confirm Password" required>
+                            
+                            <label>Role</label>
+                            <select id="register-role" required>
+                                <option value="user">Regular User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            
+                            <button type="submit">Register User</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Link Generator Content (hidden by default) -->
+            <div id="link-generator-content" class="hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-link"></i> Link Generator
+                    </div>
+                    <div class="panel-body">
+                        <form id="link-form">
+                            <label>Domain</label>
+                            <select name="domain" id="domain-select">
+                                <!-- Domains will be populated by JavaScript -->
+                            </select>
+                            
+                            <div class="image-url-field">
+                                <label>Image URL</label>
+                                <input type="text" name="image" placeholder="Image URL">
+                            </div>
+                            
+                            <div class="title-field">
+                                <label>Title</label>
+                                <input type="text" name="title" placeholder="Title">
+                            </div>
+                            
+                            <div class="description-field">
+                                <label>Description</label>
+                                <input type="text" name="description" placeholder="Description">
+                            </div>
+                            
+                            <div class="canonical-admin-only">
+                                <label>Canonical URL</label>
+                                <select name="canonical" id="canonical-select">
+                                    <!-- Canonicals will be populated by JavaScript -->
+                                </select>
+                                
+                                <div>
+                                    <input type="checkbox" name="use_canonical" id="use-canonical-checkbox" checked disabled> 
+                                    <label for="use-canonical-checkbox">Use Canonical</label>
+                                    
+                                    <input type="checkbox" name="no_landing" id="no-landing-checkbox" checked disabled>
+                                    <label for="no-landing-checkbox">No Landing Page</label>
+                                </div>
+                            </div>
+                            
+                            <button type="button" id="generate-btn" class="btn-primary">Generate Link</button>
+                            <button type="button" id="copy-btn" class="btn-success">Copy Link</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-edit"></i> Generated Link
+                    </div>
+                    <div class="panel-body">
+                        <a id="generated-link" href="#" target="_blank" style="word-break: break-all;">Link will appear here</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Domains Management Content (hidden by default) -->
+            <div id="domains-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-list"></i> Domain Management
+                    </div>
+                    <div class="panel-body">
+                        <h3>Add New Domain</h3>
+                        <form id="add-domain-form">
+                            <label>Domain Name</label>
+                            <input type="text" id="domain-name" placeholder="example.com" required>
+                            
+                            <label>Status</label>
+                            <select id="domain-status" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                            
+                            <label>Notes</label>
+                            <input type="text" id="domain-notes" placeholder="Optional notes">
+                            
+                            <button type="submit" class="btn-primary">Add Domain</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-list"></i> Current Domains
+                    </div>
+                    <div class="panel-body">
+                        <table id="domains-table">
+                            <thead>
+                                <tr>
+                                    <th>Domain</th>
+                                    <th>Status</th>
+                                    <th>Added Date</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="domains-list">
+                                <!-- Domains will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Approval Content (hidden by default) -->
+            <div id="user-approval-content" class="hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-user"></i> User Approval Management
+                    </div>
+                    <div class="panel-body">
+                        <div class="search-container">
+                            <input type="text" id="user-search" placeholder="Search users...">
+                            <button class="btn-primary" id="search-btn">Search</button>
+                        </div>
+                        
+                        <div class="filter-container">
+                            <select id="status-filter">
+                                <option value="all">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                            <select id="role-filter">
+                                <option value="all">All Roles</option>
+                                <option value="user">Regular User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            <button class="btn-primary" id="filter-btn">Filter</button>
+                            <button class="btn-warning" id="reset-filter-btn">Reset</button>
+                        </div>
+                        
+                        <div class="panel">
+                            <div class="panel-header">
+                                <i class="fa fa-list"></i> Pending User Approvals
+                            </div>
+                            <div class="panel-body">
+                                <table id="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Registered Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-list">
+                                        <!-- Users will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Traffic by Country Content (hidden by default) -->
+            <div id="traffic-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-globe"></i> Real-time Traffic by Country
+                    </div>
+                    <div class="panel-body">
+                        <div class="search-container">
+                            <input type="text" id="country-search" placeholder="Search countries...">
+                            <button class="btn-primary" id="country-search-btn">Search</button>
+                            <button class="btn-warning" id="reset-country-search">Reset</button>
+                        </div>
+                        
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <h3>Total Countries</h3>
+                                <div class="value" id="total-countries">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Top Country</h3>
+                                <div class="value" id="top-country">-</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Clicks</h3>
+                                <div class="value" id="total-clicks">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel">
+                            <div class="panel-header">
+                                <i class="fa fa-list"></i> Country Traffic Data
+                            </div>
+                            <div class="panel-body">
+                                <table class="traffic-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Country</th>
+                                            <th>Visitors</th>
+                                            <th>Clicks</th>
+                                            <th>Revenue</th>
+                                            <th>Last Activity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="country-traffic-list">
+                                        <!-- Traffic data will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Users & Revenue Content (hidden by default) -->
+            <div id="active-users-content" class="hidden admin-only">
+                <div class="panel">
+                    <div class="panel-header">
+                        <i class="fa fa-user"></i> Active Users & Revenue Tracking
+                    </div>
+                    <div class="panel-body">
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <h3>Active Now</h3>
+                                <div class="value" id="active-users-count">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Today's Revenue</h3>
+                                <div class="value" id="today-revenue">$0.00</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Total Revenue</h3>
+                                <div class="value" id="total-revenue">$0.00</div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel">
+                            <div class="panel-header">
+                                <i class="fa fa-list"></i> Currently Active Users
+                            </div>
+                            <div class="panel-body">
+                                <div id="active-users-list" class="active-users-list">
+                                    <!-- Active users will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel">
+                            <div class="panel-header">
+                                <i class="fa fa-list"></i> Recent Revenue Activities
+                            </div>
+                            <div class="panel-body">
+                                <div id="revenue-activities-list" class="active-users-list">
+                                    <!-- Revenue activities will be populated by JavaScript -->
+                                    <p>Revenue simulation has been disabled. Only real revenue activities are shown.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
